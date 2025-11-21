@@ -1,42 +1,38 @@
 package controllers
 
 import (
+	"myblog/models/req"
+	"myblog/service"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
 )
 
-// HomeHandler 首页
-func HomeHandler(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "Welcome to MyApp!"})
+type UserController struct {
+	service *service.UserService
 }
 
-// PingHandler 健康检查
-func PingHandler(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{"message": "pong"})
+// 构造函数注入，不用每次创建都new一个新的实例
+func NewUserController(service *service.UserService) *UserController {
+	return &UserController{service: service}
 }
 
-// GetUsers 获取用户列表
-func GetUsers(c *gin.Context) {
-	users := []string{"Alice", "Bob", "Charlie"}
-	c.JSON(http.StatusOK, gin.H{"users": users})
-}
+// register
+func (u *UserController) Register(c *gin.Context) {
+	var req req.Register
 
-// GetUserByID 获取单个用户
-func GetUserByID(c *gin.Context) {
-	id := c.Param("id")
-	c.JSON(http.StatusOK, gin.H{"user_id": id})
-}
-
-// CreateUser 创建用户
-func CreateUser(c *gin.Context) {
-	var request struct {
-		Name  string `json:"name"`
-		Email string `json:"email"`
-	}
-	if err := c.ShouldBindJSON(&request); err != nil {
+	// 绑定 JSON 到结构体（自动验证 binding 标签）
+	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
-	c.JSON(http.StatusCreated, gin.H{"user": request})
+
+	// 调用 Service 层处理业务逻辑
+	user, err := u.service.CreateUser(req.Name, req.Email, req.Password)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"OK": user})
 }

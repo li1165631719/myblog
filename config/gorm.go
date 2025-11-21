@@ -13,9 +13,9 @@ import (
 	"gorm.io/gorm"
 )
 
-var db *gorm.DB
+var DB *gorm.DB
 
-func main() {
+func InitDB() {
 	// 初始化 GORM + MySQL
 	var err error
 
@@ -33,14 +33,14 @@ func main() {
 		dsn = fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=True&loc=Local", user, pass, host, port, name)
 	}
 
-	db, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
+	DB, err = gorm.Open(mysql.Open(dsn), &gorm.Config{})
 	if err != nil {
 		log.Fatal("Failed to connect to MySQL:", err)
 	}
 	fmt.Println("MySQL connected via GORM!")
 
 	// 自动迁移表结构
-	db.AutoMigrate(&models.User{}, &models.Post{}, &models.Comment{})
+	DB.AutoMigrate(&models.User{}, &models.Post{}, &models.Comment{})
 
 	// 初始化 Gin
 	r := gin.Default()
@@ -56,7 +56,7 @@ func main() {
 // 查询用户列表
 func getUsers(c *gin.Context) {
 	var users []models.User
-	if err := db.Find(&users).Error; err != nil {
+	if err := DB.Find(&users).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Query failed"})
 		return
 	}
@@ -71,7 +71,7 @@ func createUser(c *gin.Context) {
 		return
 	}
 
-	if err := db.Create(&user).Error; err != nil {
+	if err := DB.Create(&user).Error; err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Create failed"})
 		return
 	}

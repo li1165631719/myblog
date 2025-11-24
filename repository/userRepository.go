@@ -1,4 +1,4 @@
-package repositories
+package repository
 
 import (
 	"myblog/models"
@@ -29,9 +29,9 @@ func (repo *UserRepository) SaveUser(userName string, email string, password str
 }
 
 // GetUserByID 根据 ID 查询用户
-func (repo *UserRepository) GetUserByID(id uint) (*models.User, error) {
+func (repo *UserRepository) GetUserByUserName(userName string) (*models.User, error) {
 	var user models.User
-	if err := repo.db.First(&user, id).Error; err != nil {
+	if err := repo.db.Where("user_name = ?", userName).First(&user).Error; err != nil {
 		return nil, err // 返回 GORM 错误（如 gorm.ErrRecordNotFound）
 	}
 	return &user, nil

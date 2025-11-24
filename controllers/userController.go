@@ -36,3 +36,23 @@ func (u *UserController) Register(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"OK": user})
 }
+
+// login
+func (u *UserController) Login(c *gin.Context) {
+	var req req.Login
+
+	// 绑定 JSON 到结构体（自动验证 binding 标签）
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// 调用 Service 层处理业务逻辑
+	message, err := u.service.Login(req.Name, req.Password)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"OK": message})
+}

@@ -112,6 +112,20 @@ func (p *PostController) UpdatePost(c *gin.Context) {
 		return
 	}
 
+	// 1. 从URL参数获取ID
+	idStr := c.Param("id")
+	if idStr == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "缺少文章ID参数"})
+		return
+	}
+
+	// 2. 转换ID类型
+	id, err := strconv.ParseUint(idStr, 10, 32)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的文章ID格式"})
+		return
+	}
+
 	// 2. 从认证中间件获取当前用户ID（示例）
 	// 实际应从JWT或Session中获取
 	claimUserID, exists := c.Get("userID")
@@ -130,7 +144,7 @@ func (p *PostController) UpdatePost(c *gin.Context) {
 	}
 
 	// 3. 调用Service层创建文章
-	createdPost, err := p.service.CreatePost(input.Title, input.Content, authorID)
+	createdPost, err := p.service.UpdatePost(uint(id), input.Title, input.Content, authorID)
 	if err != nil {
 		// 区分处理不同错误类型
 		if errors.Is(err, repository.ErrDuplicateTitle) { // 假设的自定义错误

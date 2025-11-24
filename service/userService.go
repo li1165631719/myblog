@@ -49,7 +49,7 @@ func (service *UserService) Login(userName string, password string) (map[string]
 	}
 
 	//验证密码是否正确
-	if err := bcrypt.CompareHashAndPassword([]byte(password), []byte(user.Password)); err != nil {
+	if err := bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password)); err != nil {
 		return nil, err // 密码不匹配
 	}
 

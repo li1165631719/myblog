@@ -54,17 +54,34 @@ func (cc *CommentsController) CreateComment(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的文章ID格式"})
 		return
 	}
-	// 3. 从请求体获取评论内容
+	// 4. 从请求体获取评论内容
 	var req struct {
-		Content  string `json:"content"`
-		AuthorID uint   `json:"author_id"`
+		Content string `json:"content"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "无效的请求体"})
 		return
 	}
+
+	// 2. 从认证中间件获取当前用户ID（示例）
+	// 实际应从JWT或Session中获取
+	claimUserID, exists := c.Get("userID")
+	if !exists {
+		c.JSON(http.StatusUnauthorized, gin.H{
+			"error": "未提供有效的用户认证信息",
+		})
+		return
+	}
+	authorID, ok := claimUserID.(uint)
+	if !ok {
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error": "用户ID类型转换失败",
+		})
+		return
+	}
+
 	// 调用 Service 层处理业务逻辑
-	comment, err := cc.service.CreateComment(uint(postID), req.Content, req.AuthorID)
+	comment, err := cc.service.CreateComment(uint(postID), req.Content, authorID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
